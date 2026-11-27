@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Bloquea el commit si el código rompe alguna regla de la rúbrica.
+# Se activa una vez con:  git config core.hooksPath .githooks
+bash "$(git rev-parse --show-toplevel)/scripts/check-rubrica.sh" || {
+  echo
+  echo "Commit bloqueado por check-rubrica.sh. Corrige lo marcado y vuelve a intentar."
+  exit 1
+}

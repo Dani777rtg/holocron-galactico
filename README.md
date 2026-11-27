@@ -13,7 +13,7 @@ Autor: Daniel Fajardo.
 | 0 · Preparación (proyecto, dependencias, paquetes) | ✅ |
 | 1 · Investigación (`INVESTIGACION.md`) | ⏳ |
 | 2 · Contrato de la API | ✅ |
-| 3 · Capa de datos | ⏳ |
+| 3 · Capa de datos | ✅ |
 | 4 · ViewModels | ⏳ |
 | 5 · UI y navegación | ⏳ |
 | 6 · Robustez (`ANALISIS.md`) | ⏳ |
@@ -28,6 +28,14 @@ Autor: Daniel Fajardo.
 
 **App ejecutándose en el emulador**
 ![App corriendo](screenshots/E0_03_app_corriendo.jpg)
+
+## Evidencia — Etapa 3 (capa de datos)
+
+**Pruebas de los mappers (checkpoint 3.4): 9 de 9 pasan**
+![Pruebas mappers](screenshots/E3_01_pruebas_mappers.png)
+
+**La app compila y arranca con `HolocronApp` registrada (checkpoint 3.6)**
+![App arranca](screenshots/E3_02_app_arranca_holocronapp.jpg)
 
 ## Contrato de la API
 

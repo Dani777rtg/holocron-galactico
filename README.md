@@ -14,7 +14,7 @@ Autor: Daniel Fajardo.
 | 1 · Investigación (`INVESTIGACION.md`) | ⏳ |
 | 2 · Contrato de la API | ✅ |
 | 3 · Capa de datos | ✅ |
-| 4 · ViewModels | ⏳ |
+| 4 · ViewModels | ✅ |
 | 5 · UI y navegación | ⏳ |
 | 6 · Robustez (`ANALISIS.md`) | ⏳ |
 
@@ -36,6 +36,11 @@ Autor: Daniel Fajardo.
 
 **La app compila y arranca con `HolocronApp` registrada (checkpoint 3.6)**
 ![App arranca](screenshots/E3_02_app_arranca_holocronapp.jpg)
+
+## Evidencia — Etapa 4 (ViewModels)
+
+**Los 3 ViewModels compilan, cada uno con su `Factory` y exponiendo solo `StateFlow` (checkpoint 4.4)**
+![Build ViewModels](screenshots/E4_01_build_viewmodels_ok.jpg)
 
 ## Contrato de la API
 

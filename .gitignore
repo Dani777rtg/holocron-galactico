@@ -16,3 +16,6 @@ local.properties
 
 # Archivos que deja la app de Claude (no van al repo)
 Claude outputs/
+
+# Configuracion local de Android Studio
+.idea/

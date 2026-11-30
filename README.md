@@ -15,7 +15,7 @@ Autor: Daniel Fajardo.
 | 2 · Contrato de la API | ✅ |
 | 3 · Capa de datos | ✅ |
 | 4 · ViewModels | ✅ |
-| 5 · UI y navegación | ⏳ |
+| 5 · UI y navegación | ✅ (falta captura de "Cargar más") |
 | 6 · Robustez (`ANALISIS.md`) | ⏳ |
 
 ## Evidencia — Etapa 0
@@ -41,6 +41,20 @@ Autor: Daniel Fajardo.
 
 **Los 3 ViewModels compilan, cada uno con su `Factory` y exponiendo solo `StateFlow` (checkpoint 4.4)**
 ![Build ViewModels](screenshots/E4_01_build_viewmodels_ok.jpg)
+
+## Evidencia — Etapa 5 (UI y navegación)
+
+| Pantalla | Captura | Qué comprueba |
+|---|---|---|
+| Home | ![](screenshots/E5_02_home.jpg) | Título y botones Personajes / Películas, tema oscuro con amarillo |
+| Lista | ![](screenshots/E5_03_lista_personajes.jpg) | Nombre y género; `"n/a"` se muestra como "Desconocido" |
+| Búsqueda `sky` | ![](screenshots/E5_04_busqueda_sky.jpg) | 3 resultados: Luke, Anakin y Shmi Skywalker |
+| Búsqueda `xyz` | ![](screenshots/E5_05_busqueda_xyz_vacio.jpg) | Estado vacío con la consulta |
+| Detalle Luke | ![](screenshots/E5_06_detalle_luke.jpg) | Tatooine y 4 películas (checkpoint 5.4) |
+| Detalle Tarkin | ![](screenshots/E5_07_detalle_tarkin_peso_desconocido.jpg) | Peso "Desconocido" (`"unknown"` → `null` → texto) |
+| Detalle Jabba | ![](screenshots/E5_08_detalle_jabba_1358kg.jpg) | Peso "1.358 kg" (`"1,358"` → `1358.0` → formato) |
+| Películas | ![](screenshots/E5_09_peliculas_ordenadas.jpg) | Orden Episodio 1 → 6 (checkpoint 5.5) |
+| Detalle R5-D4 | ![](screenshots/E5_10_detalle_r5d4_unknown.jpg) | Año de nacimiento `"unknown"` → "Desconocido" |
 
 ## Contrato de la API
 

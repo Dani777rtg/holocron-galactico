@@ -23,7 +23,7 @@ Autor: Daniel Fajardo.
 | Etapa | Estado |
 |---|---|
 | 0 · Preparación (proyecto, dependencias, paquetes) | ✅ |
-| 1 · Investigación (`INVESTIGACION.md`) | ⏳ |
+| 1 · Investigación (`INVESTIGACION.md`) | ✅ |
 | 2 · Contrato de la API | ✅ |
 | 3 · Capa de datos | ✅ |
 | 4 · ViewModels | ✅ |

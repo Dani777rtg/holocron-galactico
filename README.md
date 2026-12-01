@@ -18,6 +18,13 @@ Autor: Daniel Fajardo.
 - **Inyección manual:** `di/AppContainer.kt`, creado una vez en `HolocronApp`.
 - **Verificación automática:** `scripts/check-rubrica.sh` (corre en cada commit con `.githooks/pre-commit`).
 
+## Video del recorrido
+Grabado con la grabadora de pantalla del emulador mientras corría `RecorridoCompletoTest`, la prueba instrumentada de punta a punta en `app/src/androidTest/`. El recorrido es: Home → Personajes → buscar `sky` y `xyz` → Cargar más → detalle de Luke → Volver → Películas → modo avión → error → Reintentar. Dura 2 min 21 s.
+
+## Pruebas automatizadas
+- Unitarias (`./gradlew testDebugUnitTest`): 16/16. Mappers y `PersonajesViewModel`.
+- Instrumentadas en el emulador: `RobustezInstrumentedTest` (Cargar más, E1 y E2) 3/3 y `RecorridoCompletoTest` 1/1.
+
 ## Progreso
 
 | Etapa | Estado |

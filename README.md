@@ -29,6 +29,7 @@ Autor: Daniel Fajardo.
 | 4 · ViewModels | ✅ |
 | 5 · UI y navegación | ✅ (falta captura de "Cargar más") |
 | 6 · Robustez (`ANALISIS.md`) | 🟡 E3–E6 listos; E1 y E2 pendientes |
+| 7 · Bonus C: pruebas del ViewModel | ✅ 16/16 pruebas |
 
 ## Evidencia — Etapa 0
 

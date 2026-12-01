@@ -74,3 +74,29 @@ Se creó **temporalmente** `obtenerDetalleSecuencial(id)` en el Repository (plan
 - **Comparación con la estimación del Tema 5** (300 ms por petición → ~1800 ms en secuencia y ~600 ms en paralelo): la proporción se cumple (≈ 6 peticiones contra ≈ 2), pero los valores absolutos fueron menores porque SWAPI respondió más rápido que 300 ms. Los tiempos varían entre intentos por la latencia de la red, la caché de conexiones HTTP (las conexiones reutilizadas son más rápidas) y la carga del servidor.
 
 **(c)** La función secuencial y el interruptor **se eliminaron** antes del commit (verificado con `check-rubrica.sh --entrega`: "Sin código temporal").
+
+---
+
+## Bonus (Parte 7) — Opción C: pruebas unitarias del ViewModel
+
+**Qué se hizo**
+- Se creó la interfaz `data/repository/StarWarsDataSource.kt` con las 4 funciones públicas del Repository. `StarWarsRepository` la implementa (`override`), y los tres ViewModels y el `AppContainer` dependen de la **interfaz**, no de la clase concreta (inyección de dependencias manual).
+- En `app/src/test/.../ui/personajes/PersonajesViewModelTest.kt` hay un `FakeRepository` que devuelve datos controlados, sin red.
+- Se agregó `kotlinx-coroutines-test` (`testImplementation`). En `@Before` se usa `Dispatchers.setMain(UnconfinedTestDispatcher())`, porque `viewModelScope` usa `Dispatchers.Main`, que no existe en la JVM, y en `@After` se usa `Dispatchers.resetMain()`.
+
+**Pruebas (6) y qué verifican**
+
+| Prueba | Estado esperado |
+|---|---|
+| `cargaInicial_exitosa_emiteSuccess` | `Success` con la página 1 |
+| `busquedaSinResultados_emiteEmptyConLaConsulta` | `Empty("xyz")` (el texto llega recortado con `trim()`) |
+| `sinInternet_emiteErrorConMensajeAmable` | `Error("Sin conexión. …")` ante una `IOException` |
+| `cargarMas_concatenaSinDuplicados` | La página 2 se concatena y no se repiten ids |
+| `cargarMas_conError_conservaLaListaYMuestraErrorDePaginacion` | La lista se conserva y aparece `errorPaginacion` (la lógica de E2) |
+| `reintentar_despuesDeError_cargaLaLista` | `Error` → `reintentar()` → `Success` |
+
+**Resultado:** `./gradlew testDebugUnitTest` → **16 pruebas, 0 fallos** (6 del ViewModel + 9 de mappers + 1 de ejemplo).
+
+![Pruebas](screenshots/E7_01_pruebas_viewmodel_y_mappers.png)
+
+**Por qué sirve:** la prueba `cargarMas_conError_...` comprueba en segundos, sin emulador ni modo avión, la regla más delicada de la paginación: un fallo al cargar más no borra lo que el usuario ya tenía. La prueba manual E2 sigue siendo necesaria para ver el comportamiento real en el dispositivo.

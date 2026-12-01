@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.danielfajardo.holocron.HolocronApp
-import com.danielfajardo.holocron.data.repository.StarWarsRepository
+import com.danielfajardo.holocron.data.repository.StarWarsDataSource
 import com.danielfajardo.holocron.ui.components.aMensajeUsuario
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
  * Detalle de un personaje. La pantalla llama cargar(id) desde un LaunchedEffect,
  * que se repite al rotar; por eso cargar() ignora el id que ya cargó o está cargando.
  */
-class DetalleViewModel(private val repository: StarWarsRepository) : ViewModel() {
+class DetalleViewModel(private val repository: StarWarsDataSource) : ViewModel() {
 
     private val _uiState = MutableStateFlow<DetalleUiState>(DetalleUiState.Loading)
     val uiState: StateFlow<DetalleUiState> = _uiState.asStateFlow()

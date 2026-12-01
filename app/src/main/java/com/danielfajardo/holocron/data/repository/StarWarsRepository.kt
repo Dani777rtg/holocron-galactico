@@ -20,7 +20,7 @@ import kotlinx.coroutines.coroutineScope
  * Única puerta de entrada a los datos. Llama al ApiService, aplica los mappers
  * y devuelve Result<T>: ninguna excepción de red sale de aquí.
  */
-class StarWarsRepository(private val api: StarWarsApiService) {
+class StarWarsRepository(private val api: StarWarsApiService) : StarWarsDataSource {
 
     private suspend fun <T> safeCall(block: suspend () -> T): Result<T> =
         try {
@@ -32,18 +32,18 @@ class StarWarsRepository(private val api: StarWarsApiService) {
             Result.failure(e)
         }
 
-    suspend fun obtenerPersonajes(pagina: Int): Result<PaginaPersonajes> = safeCall {
+    override suspend fun obtenerPersonajes(pagina: Int): Result<PaginaPersonajes> = safeCall {
         Log.d(TAG, "GET people/?page=$pagina")
         api.getPersonajes(pagina).toPaginaPersonajes()
     }
 
-    suspend fun buscarPersonajes(texto: String): Result<List<Personaje>> = safeCall {
+    override suspend fun buscarPersonajes(texto: String): Result<List<Personaje>> = safeCall {
         Log.d(TAG, "GET people/?search=$texto")
         api.buscarPersonajes(texto).results.map { it.toPersonaje() }
     }
 
     /** Personaje + planeta + películas. Planeta y películas se piden en paralelo. */
-    suspend fun obtenerDetalle(id: Int): Result<DetallePersonaje> = safeCall {
+    override suspend fun obtenerDetalle(id: Int): Result<DetallePersonaje> = safeCall {
         val inicio = System.currentTimeMillis()
         val dto = api.getPersonaje(id)
         coroutineScope {
@@ -59,7 +59,7 @@ class StarWarsRepository(private val api: StarWarsApiService) {
     }
 
     /** SWAPI las entrega en orden 4,5,6,1,2,3: aquí se ordenan por episodio. */
-    suspend fun obtenerPeliculas(): Result<List<Pelicula>> = safeCall {
+    override suspend fun obtenerPeliculas(): Result<List<Pelicula>> = safeCall {
         Log.d(TAG, "GET films/")
         api.getPeliculas().results
             .map { it.toPelicula() }

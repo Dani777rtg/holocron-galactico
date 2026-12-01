@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.danielfajardo.holocron.HolocronApp
-import com.danielfajardo.holocron.data.repository.StarWarsRepository
+import com.danielfajardo.holocron.data.repository.StarWarsDataSource
 import com.danielfajardo.holocron.ui.components.aMensajeUsuario
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 /**
  * Lista paginada + búsqueda. La View solo puede llamar a cargarMas(), buscar() y reintentar().
  */
-class PersonajesViewModel(private val repository: StarWarsRepository) : ViewModel() {
+class PersonajesViewModel(private val repository: StarWarsDataSource) : ViewModel() {
 
     private val _uiState = MutableStateFlow<PersonajesUiState>(PersonajesUiState.Loading)
     val uiState: StateFlow<PersonajesUiState> = _uiState.asStateFlow()

@@ -1,0 +1,76 @@
+# ANALISIS — Experimentos y pruebas de robustez (Parte 6)
+
+Pruebas hechas el 30/11/2026 en el emulador `ourtalent36` (Android 16, API 36) contra `https://swapi.dev/api/`.
+Para cada escenario: **(a)** qué se esperaba, **(b)** qué pasó (con captura) y **(c)** si hubo bug y cómo se corrigió.
+
+| # | Escenario | Estado |
+|---|---|---|
+| E1 | Sin internet desde el inicio | ⏳ Pendiente (requiere modo avión) |
+| E2 | Se cae la red al paginar | ⏳ Pendiente (requiere modo avión y "Cargar más") |
+| E3 | Búsqueda sin resultados | ✅ |
+| E4 | Recurso inexistente (`detalle/17`) | ✅ |
+| E5 | Rotación durante la carga / en el detalle | ✅ |
+| E6 | Secuencial vs. paralelo | ✅ |
+
+---
+
+## E1 — Sin internet desde el inicio
+
+- **(a) Esperado:** con modo avión activado antes de abrir la app, al entrar a Personajes aparece `ErrorView` con "Sin conexión. Revisa tu internet e inténtalo de nuevo." Al reactivar la red y pulsar "Reintentar", la lista carga.
+- **(b) Resultado:** _pendiente de probar._
+- **(c) Bug / corrección:** _pendiente._
+
+## E2 — Se cae la red al paginar
+
+- **(a) Esperado:** con la lista ya cargada, se desactiva la red y se pulsa "Cargar más". La lista ya cargada **se conserva** y debajo aparece el mensaje de `errorPaginacion` con un botón "Reintentar" (no pasa a error de pantalla completa).
+- **(b) Resultado:** _pendiente de probar._
+- **(c) Bug / corrección:** _pendiente._
+
+## E3 — Búsqueda sin resultados
+
+- **(a) Esperado:** buscar `xyz` muestra `EmptyView` con la consulta, sin crash ni pantalla en blanco.
+- **(b) Resultado:** se muestra "Ningún registro del Holocrón coincide con «xyz»". SWAPI respondió `{"count":0,...,"results":[]}` y el ViewModel emitió `Empty("xyz")`.
+
+  ![E3](screenshots/E5_05_busqueda_xyz_vacio.jpg)
+- **(c) Bug / corrección:** ninguno.
+- **Hallazgo:** el teclado flotante de Gboard tapaba parte del mensaje en la primera captura; se cambió a barra horizontal solo para la foto. No es un problema de la app.
+
+## E4 — Recurso inexistente
+
+- **(a) Esperado:** al navegar a `detalle/17` (id que no existe), mensaje de "no encontrado" sin crash.
+- **(b) Resultado:** se agregó **temporalmente** un botón en Home que navega a `detalle/17`. La pantalla muestra "No encontramos ese registro en el Holocrón." con el botón "Reintentar". En Logcat el Repository registró `Fallo de red: HttpException` / `retrofit2.HttpException: HTTP 404`, capturado por `safeCall` y convertido en `Result.failure`.
+
+  ![E4 pantalla](screenshots/E6_04a_detalle17_no_encontrado.jpg)
+  ![E4 Logcat](screenshots/E6_04b_logcat_http404.jpg)
+- **(c) Bug / corrección:** ninguno. **El botón temporal se retiró** (verificado con `bash scripts/check-rubrica.sh --entrega`).
+
+## E5 — Rotación en el detalle
+
+- **(a) Esperado:** al rotar el teléfono en el detalle no se pierde el estado y en Logcat **no** se duplica la línea `Detalle {id} en ... ms`.
+- **(b) Resultado:** se abrió el detalle de Luke (`Detalle 1 en 161 ms` a las 18:54:39) y se rotó a horizontal a las 18:54:59. El detalle siguió en pantalla y **no apareció una segunda línea** `Detalle 1 en ...`: `DetalleViewModel.cargar(id)` ignora el id que ya tiene cargado aunque el `LaunchedEffect` se vuelva a ejecutar.
+
+  ![E5 rotación](screenshots/E6_05a_rotacion_detalle_conservado.jpg)
+  ![E5 Logcat](screenshots/E6_05b_logcat_sin_peticion_duplicada.jpg)
+- **(c) Bug / corrección:** ninguno.
+- **Nota:** la rotación se hizo con el detalle ya cargado. SWAPI respondió en ~160 ms, así que no dio tiempo de rotar mientras se veía el spinner; la protección del ViewModel es la misma en ambos casos porque compara el id antes de pedir.
+
+## E6 — Secuencial vs. paralelo (detalle de Luke Skywalker, id 1)
+
+Se creó **temporalmente** `obtenerDetalleSecuencial(id)` en el Repository (planeta y luego cada película en un `for`, sin `async`) y un interruptor temporal en `DetalleViewModel`. Se abrió el detalle de Luke 3 veces con cada versión. Luke requiere 6 peticiones: 1 del personaje, 1 del planeta y 4 de películas.
+
+| Intento | Secuencial (ms) | Paralelo (ms) |
+|---|---:|---:|
+| 1 | 783 | 341 |
+| 2 | 776 | 215 |
+| 3 | 753 | 329 |
+| **Promedio** | **770,7** | **295,0** |
+
+![E6 secuencial](screenshots/E6_06a_logcat_secuencial.jpg)
+![E6 paralelo](screenshots/E6_06b_logcat_paralelo.jpg)
+
+**Análisis:** la versión paralela fue en promedio **~2,6 veces más rápida**.
+- En secuencia el tiempo total es aproximadamente la **suma** de las 6 peticiones: 770 ms / 6 ≈ 128 ms por petición.
+- En paralelo, después de pedir el personaje, las 5 peticiones restantes (planeta + 4 películas) salen al mismo tiempo dentro de `coroutineScope`, y el total es aproximadamente **personaje + la más lenta de las 5** (≈ 2 peticiones).
+- **Comparación con la estimación del Tema 5** (300 ms por petición → ~1800 ms en secuencia y ~600 ms en paralelo): la proporción se cumple (≈ 6 peticiones contra ≈ 2), pero los valores absolutos fueron menores porque SWAPI respondió más rápido que 300 ms. Los tiempos varían entre intentos por la latencia de la red, la caché de conexiones HTTP (las conexiones reutilizadas son más rápidas) y la carga del servidor.
+
+**(c)** La función secuencial y el interruptor **se eliminaron** antes del commit (verificado con `check-rubrica.sh --entrega`: "Sin código temporal").

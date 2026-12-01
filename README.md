@@ -16,7 +16,7 @@ Autor: Daniel Fajardo.
 | 3 · Capa de datos | ✅ |
 | 4 · ViewModels | ✅ |
 | 5 · UI y navegación | ✅ (falta captura de "Cargar más") |
-| 6 · Robustez (`ANALISIS.md`) | ⏳ |
+| 6 · Robustez (`ANALISIS.md`) | 🟡 E3–E6 listos; E1 y E2 pendientes |
 
 ## Evidencia — Etapa 0
 

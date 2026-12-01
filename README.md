@@ -27,8 +27,8 @@ Autor: Daniel Fajardo.
 | 2 · Contrato de la API | ✅ |
 | 3 · Capa de datos | ✅ |
 | 4 · ViewModels | ✅ |
-| 5 · UI y navegación | ✅ (falta captura de "Cargar más") |
-| 6 · Robustez (`ANALISIS.md`) | 🟡 E3–E6 listos; E1 y E2 pendientes |
+| 5 · UI y navegación | ✅ |
+| 6 · Robustez (`ANALISIS.md`) | ✅ E1–E6 (E1 y E2 con pruebas instrumentadas, 3/3) |
 | 7 · Bonus C: pruebas del ViewModel | ✅ 16/16 pruebas |
 
 ## Evidencia — Etapa 0
@@ -66,6 +66,7 @@ Autor: Daniel Fajardo.
 | Detalle Luke | ![](screenshots/E5_06_detalle_luke.jpg) | Tatooine y 4 películas (checkpoint 5.4) |
 | Detalle Tarkin | ![](screenshots/E5_07_detalle_tarkin_peso_desconocido.jpg) | Peso "Desconocido" (`"unknown"` → `null` → texto) |
 | Detalle Jabba | ![](screenshots/E5_08_detalle_jabba_1358kg.jpg) | Peso "1.358 kg" (`"1,358"` → `1358.0` → formato) |
+| Cargar más | ![](screenshots/E5_11_cargar_mas_20_personajes.jpg) | Tras "Cargar más": 20 personajes (hasta Palpatine) y de nuevo el botón |
 | Películas | ![](screenshots/E5_09_peliculas_ordenadas.jpg) | Orden Episodio 1 → 6 (checkpoint 5.5) |
 | Detalle R5-D4 | ![](screenshots/E5_10_detalle_r5d4_unknown.jpg) | Año de nacimiento `"unknown"` → "Desconocido" |
 

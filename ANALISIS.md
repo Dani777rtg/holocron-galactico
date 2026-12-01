@@ -5,8 +5,8 @@ Para cada escenario: **(a)** qué se esperaba, **(b)** qué pasó (con captura) 
 
 | # | Escenario | Estado |
 |---|---|---|
-| E1 | Sin internet desde el inicio | ⏳ Pendiente (requiere modo avión) |
-| E2 | Se cae la red al paginar | ⏳ Pendiente (requiere modo avión y "Cargar más") |
+| E1 | Sin internet desde el inicio | ✅ |
+| E2 | Se cae la red al paginar | ✅ |
 | E3 | Búsqueda sin resultados | ✅ |
 | E4 | Recurso inexistente (`detalle/17`) | ✅ |
 | E5 | Rotación durante la carga / en el detalle | ✅ |
@@ -16,15 +16,32 @@ Para cada escenario: **(a)** qué se esperaba, **(b)** qué pasó (con captura) 
 
 ## E1 — Sin internet desde el inicio
 
-- **(a) Esperado:** con modo avión activado antes de abrir la app, al entrar a Personajes aparece `ErrorView` con "Sin conexión. Revisa tu internet e inténtalo de nuevo." Al reactivar la red y pulsar "Reintentar", la lista carga.
-- **(b) Resultado:** _pendiente de probar._
-- **(c) Bug / corrección:** _pendiente._
+- **(a) Esperado:** con modo avión activado antes de entrar a Personajes, aparece `ErrorView` con "Sin conexión. Revisa tu internet e inténtalo de nuevo." Al reactivar la red y pulsar "Reintentar", la lista carga.
+- **(b) Resultado:** se automatizó con la prueba instrumentada `c_E1_sinInternetDesdeElInicio_reintentarCarga` (`app/src/androidTest/.../RobustezInstrumentedTest.kt`). La prueba activa el modo avión del emulador con `cmd connectivity airplane-mode enable`, toca "Personajes", comprueba el mensaje, desactiva el modo avión, toca "Reintentar" y espera a que aparezca "Luke Skywalker". Se ejecutó dos veces y pasó las dos.
+
+  ![E1 sin conexión](screenshots/E6_01a_E1_sin_conexion.jpg)
+  ![E1 tras Reintentar](screenshots/E6_01b_E1_reintentar_lista_carga.jpg)
+- **(c) Bug / corrección:** ninguno. Sin internet, Retrofit lanza una `IOException`; el Repository la devuelve como `Result.failure` y el ViewModel la traduce a `Error(mensaje)`, sin crash.
 
 ## E2 — Se cae la red al paginar
 
-- **(a) Esperado:** con la lista ya cargada, se desactiva la red y se pulsa "Cargar más". La lista ya cargada **se conserva** y debajo aparece el mensaje de `errorPaginacion` con un botón "Reintentar" (no pasa a error de pantalla completa).
-- **(b) Resultado:** _pendiente de probar._
-- **(c) Bug / corrección:** _pendiente._
+- **(a) Esperado:** con la lista ya cargada, se desactiva la red y se pulsa "Cargar más". La lista ya cargada **se conserva** y debajo aparece el mensaje de `errorPaginacion` con "Reintentar" (no pasa a error de pantalla completa).
+- **(b) Resultado:** se automatizó con `b_E2_seCaeLaRedAlPaginar_conservaLaLista`: carga la página 1, activa el modo avión, baja hasta "Cargar más" y lo toca. Los 10 personajes siguen en pantalla (de Luke a Obi-Wan Kenobi) y al final aparece "Sin conexión. Revisa tu internet e inténtalo de nuevo." con el botón "Reintentar". Pasó en las dos ejecuciones.
+
+  ![E2](screenshots/E6_02_E2_lista_conservada_error_paginacion.jpg)
+- **(c) Bug / corrección:** ninguno. `cargarMas()` copia el `Success` actual y solo llena `errorPaginacion`. Además, la prueba unitaria `cargarMas_conError_conservaLaListaYMuestraErrorDePaginacion` del bonus verifica la misma regla sin emulador.
+
+### Cómo se hicieron E1 y E2 (pruebas instrumentadas)
+
+`RobustezInstrumentedTest` usa Compose UI Test (`createAndroidComposeRule<MainActivity>()`) contra SWAPI real:
+- `a_cargarMas_agregaLaSiguientePagina`: "Cargar más" agrega la página 2 sin duplicar (checkpoint 5.3).
+- `b_E2_...` y `c_E1_...`, descritas arriba.
+- El modo avión se activa desde la prueba con el comando del sistema y **siempre se restaura** en `@After`.
+- Las pausas de 12 s (`pausaParaCaptura`) existen solo para tomar las capturas de evidencia mientras la prueba corre.
+
+**Resultado: 3 de 3 pruebas pasaron en dos ejecuciones** (2 min 4 s cada una).
+
+![Pruebas instrumentadas](screenshots/E6_07_pruebas_instrumentadas_3_de_3.jpg)
 
 ## E3 — Búsqueda sin resultados
 
@@ -99,4 +116,4 @@ Se creó **temporalmente** `obtenerDetalleSecuencial(id)` en el Repository (plan
 
 ![Pruebas](screenshots/E7_01_pruebas_viewmodel_y_mappers.png)
 
-**Por qué sirve:** la prueba `cargarMas_conError_...` comprueba en segundos, sin emulador ni modo avión, la regla más delicada de la paginación: un fallo al cargar más no borra lo que el usuario ya tenía. La prueba manual E2 sigue siendo necesaria para ver el comportamiento real en el dispositivo.
+**Por qué sirve:** la prueba `cargarMas_conError_...` comprueba en segundos, sin emulador ni modo avión, la regla más delicada de la paginación: un fallo al cargar más no borra lo que el usuario ya tenía. La prueba instrumentada E2 lo confirma además en el emulador con la red realmente caída.

@@ -6,6 +6,18 @@ Autor: Daniel Fajardo.
 
 **API usada:** swapi.dev
 
+## Cómo ejecutar
+1. Abrir la carpeta en Android Studio y sincronizar Gradle.
+2. Ejecutar `app` en un emulador o teléfono con internet (minSdk 26).
+3. Para usar el espejo, cambiar solo `BASE_URL` en `data/remote/RetrofitClient.kt` por `https://swapi.py4e.com/api/`.
+
+## Arquitectura
+- **UI:** Composables (`ui/*/…Screen.kt`) que observan un `StateFlow<…UiState>` con `collectAsStateWithLifecycle()` y envían eventos al ViewModel.
+- **ViewModels:** guardan el estado en un `MutableStateFlow` privado, lanzan coroutines en `viewModelScope` y traducen errores a mensajes (`ui/components/MensajesError.kt`).
+- **Datos:** `StarWarsRepository` (única puerta a los datos, devuelve `Result<T>`), `StarWarsApiService` (Retrofit), DTOs y mappers.
+- **Inyección manual:** `di/AppContainer.kt`, creado una vez en `HolocronApp`.
+- **Verificación automática:** `scripts/check-rubrica.sh` (corre en cada commit con `.githooks/pre-commit`).
+
 ## Progreso
 
 | Etapa | Estado |

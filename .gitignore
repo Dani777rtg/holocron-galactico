@@ -19,3 +19,7 @@ Claude outputs/
 
 # Configuracion local de Android Studio
 .idea/
+
+# Guia de estudio personal (no se entrega)
+docs/GUIA_INVESTIGACION.md
+docs/GUIA_SUSTENTACION.md
